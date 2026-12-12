@@ -26,8 +26,17 @@ jobs:
         sudo tar -xf archlinux-bootstrap-x86_64.tar.zst
         sudo rm -f archlinux-bootstrap-x86_64.tar.zst
         sudo mv root.x86_64 /mnt/arch
+        sudo mount --bind /mnt/arch /mnt/arch
 
-        sudo arch-chroot /mnt/arch bash -c "pacman-key --init && pacman-key --populate && sed -i "s/#Server/Server/g" /etc/pacman.d/mirrorlist && sed -i "s/CheckSpace/#CheckSpace/g" /etc/pacman.conf && pacman -Syu --noconfirm base base-devel git cmake meson ninja bison flex python-pip wget python-mako python-pyyaml unzip 7zip glslang glib2-devel freetype2 python-docutils xmlto fop libxslt python-docutils"
+        sudo arch-chroot /mnt/arch bash -c '
+          set -e
+          printf "Server = https://geo.mirror.pkgbuild.com/\$repo/os/\$arch\nServer = https://mirrors.kernel.org/archlinux/\$repo/os/\$arch\n" > /etc/pacman.d/mirrorlist
+          sed -i "s/CheckSpace/#CheckSpace/g" /etc/pacman.conf
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Syu --noconfirm base base-devel git cmake meson ninja bison flex python-pip wget python-mako python-pyyaml unzip 7zip glslang glib2-devel freetype2 python-docutils xmlto fop libxslt
+        '
 
     - name: "Checkout Repository"
       uses: actions/checkout@v4
