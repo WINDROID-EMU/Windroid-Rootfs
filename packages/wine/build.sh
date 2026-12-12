@@ -1,15 +1,16 @@
 PKG_VER="10.1-esync-xinput-dinput"
 PKG_CATEGORY="Wine"
-PKG_PRETTY_NAME="Wine ($PKG_VER)"
 PKG_DOWNLOADABLE=1
 
 if [ "$ARCH" = "aarch64" ]; then
     export PATH="$INIT_DIR/cache/mingw/bin:$PATH"
     WINE_ARCHS="aarch64,arm64ec,i386"
     WINE_MINGW="$INIT_DIR/cache/mingw/bin/clang"
+    PKG_PRETTY_NAME="Wine ($PKG_VER) [ARM64 - FEXCore]"
 else
     WINE_ARCHS="i386,x86_64"
     WINE_MINGW="gcc"
+    PKG_PRETTY_NAME="Wine ($PKG_VER) [x86_64 - Box64]"
 fi
 
 if [ -n "${LOCAL_WINE_SRC:-}" ]; then
@@ -19,7 +20,7 @@ elif [ -d "$INIT_DIR/../Windroid-wine" ]; then
 else
     GIT_URL="https://github.com/WINDROID-EMU/Windroid-wine.git"
 fi
-GIT_COMMIT="28e0f271e18f7f9fb53f27a214c3dc8ed787a58f"
+GIT_COMMIT="c8cf1270727df17318c78e5c25d24c61e3187b61"
 HOST_BUILD_CONFIGURE_ARGS="--enable-win64 --without-x"
 HOST_BUILD_FOLDER="$INIT_DIR/workdir/$package/wine-tools"
 HOST_BUILD_MAKE="make -j $(nproc) __tooldeps__ nls/all"

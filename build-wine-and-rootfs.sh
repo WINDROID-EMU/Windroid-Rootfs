@@ -54,9 +54,9 @@ echo "-> Preparando compilação do Wine a partir do repositório local..."
 rm -f built-pkgs/wine-*.rat built-pkgs/wine-*.commit built-pkgs/wine-*.isDownloadable
 rm -rf workdir/wine
 
-# 6. Executar build-all.sh para x86_64 usando bwrap para prover /data e /windroid (sem espaços)
+# 6. Executar build-all.sh para x86_64 (Box64) e aarch64 (FEXCore) usando bwrap para prover /data e /windroid
 echo ""
-echo "-> Executando build-all.sh (x86_64) no ambiente Bubblewrap..."
+echo "-> Executando build-all.sh (x86_64 - Wine para Box64) no ambiente Bubblewrap..."
 
 bwrap --bind "$GUEST_ROOT" / \
       --bind "$SCRIPT_DIR/.." /windroid \
@@ -78,6 +78,33 @@ bwrap --bind "$GUEST_ROOT" / \
         export REBUILD_PACKAGES="wine"
         cd /windroid/Windroid-Rootfs
         ./build-all.sh x86_64
+      '
+
+echo ""
+echo "-> Executando build-all.sh (aarch64 - Wine ARM64/ARM64EC para FEXCore) no ambiente Bubblewrap..."
+
+rm -rf workdir/wine
+
+bwrap --bind "$GUEST_ROOT" / \
+      --bind "$SCRIPT_DIR/.." /windroid \
+      --bind /media /media \
+      --bind /usr /usr \
+      --bind /etc /etc \
+      --bind /home /home \
+      --bind /var /var \
+      --bind /tmp /tmp \
+      --ro-bind /run /run \
+      --dev-bind /dev /dev \
+      --proc /proc \
+      bash -c '
+        export PATH="/windroid/.local/usr/bin:${HOME}/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        export PYTHONPATH="/windroid/.local/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+        export PKG_CONFIG_PATH="/windroid/.local/usr/lib/pkgconfig:${HOME}/.local/lib/pkgconfig"
+        export BISON_PKGDATADIR="/windroid/.local/usr/share/bison"
+        export M4="/windroid/.local/usr/bin/m4"
+        export REBUILD_PACKAGES="wine"
+        cd /windroid/Windroid-Rootfs
+        ./build-all.sh aarch64
       '
 
 echo ""
